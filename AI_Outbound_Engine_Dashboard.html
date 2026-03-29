@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Outbound Engine — Hoskote Premium Flats</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --surface-hover: #1a1a25;
+    --card: #16161f; --card-hover: #1e1e2a;
+    --border: #2a2a3a; --border-light: #3a3a4a;
+    --text: #e8e8f0; --text-muted: #8888a0; --text-dim: #5a5a70;
+    --accent: #00d4aa; --accent-dim: #00d4aa22;
+    --warning: #ffaa33; --warning-dim: #ffaa3322;
+    --danger: #ff4466; --danger-dim: #ff446622;
+    --blue: #4488ff; --blue-dim: #4488ff22;
+    --purple: #aa66ff; --purple-dim: #aa66ff22;
+    --gold: #ffd700;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .header { padding: 20px 28px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, var(--surface), var(--bg)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .header-title { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); display: inline-block; }
+  .status-text { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+  .tabs { padding: 16px 28px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+  .tab { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; display: flex; align-items: center; gap: 6px; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { border-color: var(--border-light); }
+  .tab.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .content { padding: 20px 28px; max-width: 1200px; margin: 0 auto; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; transition: all 0.2s; cursor: default; }
+  .metric-card:hover { border-color: var(--accent); background: var(--card-hover); }
+  .metric-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .metric-value { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .metric-sub { font-size: 12px; margin-top: 4px; }
+  .metric-sub.up { color: var(--accent); }
+  .metric-sub.neutral { color: var(--text-dim); }
+  .funnel-container { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 20px; }
+  .funnel-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+  .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .funnel-label { width: 110px; font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .funnel-bar-bg { flex: 1; height: 24px; background: var(--surface); border-radius: 6px; overflow: hidden; position: relative; }
+  .funnel-bar-fill { height: 100%; border-radius: 6px; transition: width 1s ease; }
+  .funnel-bar-count { position: absolute; right: 8px; top: 3px; font-size: 11px; font-weight: 600; color: var(--text); }
+  .funnel-pct { width: 45px; font-size: 11px; font-weight: 600; text-align: right; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { padding: 10px 12px; text-align: left; color: var(--text-dim); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--surface-hover); }
+  .table-container { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: auto; }
+  .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+  .score-bar { display: flex; align-items: center; gap: 6px; }
+  .score-track { width: 40px; height: 5px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 3px; }
+  .dropped-banner { margin-top: 12px; padding: 10px 12px; background: var(--danger-dim); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .arch-container { padding: 24px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); min-height: 420px; overflow: auto; }
+  .arch-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .auto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .auto-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; transition: border-color 0.2s; }
+  .auto-card:hover { border-color: var(--accent); }
+  .auto-card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .auto-card-header h4 { font-size: 12px; font-weight: 700; }
+  .auto-card-body { padding: 12px 16px; }
+  .auto-action { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+  .source-category { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+  .source-cat-header { padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+  .source-cat-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .source-item { display: flex; gap: 16px; padding: 12px; background: var(--card); border-radius: 8px; border: 1px solid var(--border); transition: border-color 0.2s; flex-wrap: wrap; }
+  .source-item:hover { border-color: var(--accent); }
+  .source-item-info { flex: 1; min-width: 200px; }
+  .source-item-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .source-item-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .source-item-badges { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; align-items: flex-start; }
+  .ads-insight { padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+  .client-hero { padding: 24px; border-radius: 16px; margin-bottom: 20px; }
+  .client-hero h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .client-hero p { font-size: 12px; color: var(--text-muted); }
+  .client-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .client-section { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 20px; }
+  .client-section h3 { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+  .client-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+  .client-row-name { font-size: 13px; font-weight: 600; }
+  .client-row-sub { font-size: 11px; color: var(--text-muted); }
+  .channel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+  .channel-card { padding: 12px; background: var(--card); border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+  .channel-card .icon { font-size: 20px; }
+  .channel-card .name { font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .channel-card .count { font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+  .channel-card .label { font-size: 10px; color: var(--text-muted); }
+  .lead-detail { background: var(--card); border-radius: 12px; border: 1px solid #00d4aa44; padding: 20px; margin-top: 16px; }
+  .lead-detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .lead-detail-name { font-size: 16px; font-weight: 700; }
+  .lead-detail-sub { font-size: 12px; color: var(--text-muted); }
+  .lead-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .lead-detail-field label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .lead-detail-field .val { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .drop-reason { margin-top: 12px; padding: 8px 12px; background: var(--danger-dim); border-radius: 8px; font-size: 12px; color: var(--danger); }
+  .stage-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .footer { padding: 16px 28px; border-top: 1px solid var(--border); text-align: center; margin-top: 40px; }
+  .footer span { font-size: 11px; color: var(--text-dim); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  @media (max-width: 768px) { .client-grid { grid-template-columns: 1fr; } .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } .header,.tabs,.content { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="header-title"><span style="color:var(--accent);font-size:24px">◆</span> AI Outbound Engine <span class="badge" style="background:var(--accent-dim);color:var(--accent)">LIVE</span></div>
+    <div class="header-sub">Hoskote Premium Flats · Bangalore East · Autonomous Lead Gen & Conversion</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="status-dot"></span><span class="status-text">All Systems Operational</span></div>
+</div>
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-tab="overview">📊 Overview</button>
+  <button class="tab" data-tab="pipeline">🔀 Pipeline</button>
+  <button class="tab" data-tab="channels">📡 Channels</button>
+  <button class="tab" data-tab="ads">🎨 Ad Creatives</button>
+  <button class="tab" data-tab="automation">⚡ Automation</button>
+  <button class="tab" data-tab="database">🗄️ Lead Sources</button>
+  <button class="tab" data-tab="architecture">🏗️ Architecture</button>
+  <button class="tab" data-tab="client">👤 Client View</button>
+</div>
+<div class="content">
+<div class="tab-content active" id="tab-overview"><div class="metrics-grid" style="margin-bottom:20px" id="overviewMetrics"></div><div class="funnel-container"><div class="funnel-title">Sales Funnel</div><div id="funnelBars"></div><div class="dropped-banner" id="droppedBanner"></div></div></div>
+<div class="tab-content" id="tab-pipeline"><div class="stage-filters" id="stageFilters"></div><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Source</th><th>Stage</th><th>Score</th><th>Budget</th><th>Flat</th><th>First Touch</th><th>Touchpoints</th><th>Campaign</th></tr></thead><tbody id="pipelineBody"></tbody></table></div><div id="leadDetail"></div></div>
+<div class="tab-content" id="tab-channels"><div class="table-container"><div class="table-header">Channel Performance — ROI based on ₹1.5L avg commission/conversion</div><table><thead><tr><th>Channel</th><th>Leads</th><th>Spend</th><th>CPL</th><th>Conversions</th><th>ROI</th></tr></thead><tbody id="channelBody"></tbody></table></div></div>
+<div class="tab-content" id="tab-ads"><div class="ads-insight" style="background:linear-gradient(135deg,var(--purple-dim),var(--accent-dim));border:1px solid #aa66ff33"><h4 style="font-size:14px;font-weight:700;color:var(--purple);margin-bottom:6px">💡 AI Creative Strategy — Budget Optimization</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.7">Using client brochure images as base → AI generates multiple ad variants → A/B tested automatically. <strong style="color:var(--accent)">Estimated 60-70% cost reduction</strong> vs professional photoshoots. WhatsApp broadcasts using brochure PDFs + personalized EMI calculations = <strong style="color:var(--accent)">lowest CPL at ₹84/lead</strong>.</p></div><div style="overflow-x:auto"><table><thead><tr><th>Campaign</th><th>Type</th><th>Status</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Leads</th><th>CPL</th><th>Creative</th></tr></thead><tbody id="adsBody"></tbody></table></div></div>
+<div class="tab-content" id="tab-automation"><div class="auto-grid" id="automationGrid"></div></div>
+<div class="tab-content" id="tab-database"><div id="databaseContent"></div></div>
+<div class="tab-content" id="tab-architecture"><div class="arch-container"><div class="arch-title">System Architecture — Autonomous Outbound Engine</div><svg viewBox="0 0 920 380" style="width:100%;max-width:920px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5a5a70"/></marker></defs><line x1="230" y1="100" x2="280" y2="100" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="440" y1="100" x2="490" y2="100" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="570" y1="170" x2="570" y2="220" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="440" y1="280" x2="490" y2="280" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="360" y1="170" x2="360" y2="220" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="650" y1="100" x2="700" y2="170" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><line x1="650" y1="280" x2="700" y2="220" stroke="#5a5a70" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4"/><path d="M 360 290 C 360 340 570 340 570 290" fill="none" stroke="#00d4aa" stroke-width="1" stroke-dasharray="4" marker-end="url(#arrow)" opacity="0.5"/><text x="465" y="350" text-anchor="middle" fill="#00d4aa" font-size="9" opacity="0.7">feedback loop</text><g><rect x="50" y="40" width="180" height="150" rx="10" fill="#16161f" stroke="#4488ff" stroke-width="1.5"/><rect x="50" y="40" width="180" height="28" rx="10" fill="#4488ff22"/><text x="140" y="58" text-anchor="middle" fill="#4488ff" font-size="11" font-weight="700" font-family="DM Sans">Lead Sources</text><text x="62" y="86" fill="#8888a0" font-size="9.5" font-family="DM Sans">Meta/IG Ads</text><text x="62" y="101" fill="#8888a0" font-size="9.5" font-family="DM Sans">Google Ads</text><text x="62" y="116" fill="#8888a0" font-size="9.5" font-family="DM Sans">WhatsApp</text><text x="62" y="131" fill="#8888a0" font-size="9.5" font-family="DM Sans">Property Portals</text><text x="62" y="146" fill="#8888a0" font-size="9.5" font-family="DM Sans">YouTube / SMS / Email</text><text x="62" y="161" fill="#8888a0" font-size="9.5" font-family="DM Sans">AI Reels</text></g><g><rect x="280" y="40" width="160" height="150" rx="10" fill="#16161f" stroke="#aa66ff" stroke-width="1.5"/><rect x="280" y="40" width="160" height="28" rx="10" fill="#aa66ff22"/><text x="360" y="58" text-anchor="middle" fill="#aa66ff" font-size="11" font-weight="700" font-family="DM Sans">AI Capture Layer</text><text x="292" y="86" fill="#8888a0" font-size="9.5" font-family="DM Sans">Chatbot Qualifier</text><text x="292" y="101" fill="#8888a0" font-size="9.5" font-family="DM Sans">Form Parser</text><text x="292" y="116" fill="#8888a0" font-size="9.5" font-family="DM Sans">Call Transcriber</text><text x="292" y="131" fill="#8888a0" font-size="9.5" font-family="DM Sans">UTM Tracker</text></g><g><rect x="490" y="40" width="160" height="150" rx="10" fill="#16161f" stroke="#00d4aa" stroke-width="1.5"/><rect x="490" y="40" width="160" height="28" rx="10" fill="#00d4aa22"/><text x="570" y="58" text-anchor="middle" fill="#00d4aa" font-size="11" font-weight="700" font-family="DM Sans">Lead Engine (CRM)</text><text x="502" y="86" fill="#8888a0" font-size="9.5" font-family="DM Sans">Scoring Engine</text><text x="502" y="101" fill="#8888a0" font-size="9.5" font-family="DM Sans">Stage Manager</text><text x="502" y="116" fill="#8888a0" font-size="9.5" font-family="DM Sans">Dedup &amp; Merge</text><text x="502" y="131" fill="#8888a0" font-size="9.5" font-family="DM Sans">Assignment Rules</text></g><g><rect x="280" y="220" width="160" height="150" rx="10" fill="#16161f" stroke="#ffaa33" stroke-width="1.5"/><rect x="280" y="220" width="160" height="28" rx="10" fill="#ffaa3322"/><text x="360" y="238" text-anchor="middle" fill="#ffaa33" font-size="11" font-weight="700" font-family="DM Sans">AI Nurture Engine</text><text x="292" y="266" fill="#8888a0" font-size="9.5" font-family="DM Sans">Drip Campaigns</text><text x="292" y="281" fill="#8888a0" font-size="9.5" font-family="DM Sans">Retargeting Pixel</text><text x="292" y="296" fill="#8888a0" font-size="9.5" font-family="DM Sans">WhatsApp Flows</text><text x="292" y="311" fill="#8888a0" font-size="9.5" font-family="DM Sans">Personalized Ads</text></g><g><rect x="490" y="220" width="160" height="150" rx="10" fill="#16161f" stroke="#ffd700" stroke-width="1.5"/><rect x="490" y="220" width="160" height="28" rx="10" fill="#ffd70022"/><text x="570" y="238" text-anchor="middle" fill="#ffd700" font-size="11" font-weight="700" font-family="DM Sans">Conversion Layer</text><text x="502" y="266" fill="#8888a0" font-size="9.5" font-family="DM Sans">Site Visit Scheduler</text><text x="502" y="281" fill="#8888a0" font-size="9.5" font-family="DM Sans">Virtual Tour Bot</text><text x="502" y="296" fill="#8888a0" font-size="9.5" font-family="DM Sans">Offer Generator</text><text x="502" y="311" fill="#8888a0" font-size="9.5" font-family="DM Sans">Payment Tracker</text></g><g><rect x="700" y="130" width="160" height="150" rx="10" fill="#16161f" stroke="#44ff88" stroke-width="1.5"/><rect x="700" y="130" width="160" height="28" rx="10" fill="#44ff8822"/><text x="780" y="148" text-anchor="middle" fill="#44ff88" font-size="11" font-weight="700" font-family="DM Sans">Client Dashboard</text><text x="712" y="176" fill="#8888a0" font-size="9.5" font-family="DM Sans">Revenue Tracker</text><text x="712" y="191" fill="#8888a0" font-size="9.5" font-family="DM Sans">Lead Pipeline</text><text x="712" y="206" fill="#8888a0" font-size="9.5" font-family="DM Sans">Channel ROI</text><text x="712" y="221" fill="#8888a0" font-size="9.5" font-family="DM Sans">Commission Calc</text></g></svg></div></div>
+<div class="tab-content" id="tab-client"><div class="client-hero" style="background:linear-gradient(135deg,var(--accent-dim),#ffd70008);border:1px solid #00d4aa33"><h2>Client Dashboard — Hoskote Premium Flats</h2><p>What your client sees — clean, revenue-focused, no operational noise</p></div><div class="metrics-grid" style="margin-bottom:20px" id="clientMetrics"></div><div class="client-grid" id="clientGrid"></div><div class="funnel-container" style="margin-top:20px"><div class="funnel-title">Channel Attribution — Which channels drive sales</div><div class="channel-grid" id="channelAttribution"></div></div></div>
+</div>
+<div class="footer"><span>AI Agentic Outbound Engine v1.0 · Autonomous Lead Generation & Conversion System · Built for Hoskote Premium Flats</span></div>
+
+<script>
+const STAGES=[{id:"cold",label:"Cold Lead",color:"#4488ff",icon:"❄️"},{id:"aware",label:"Ad Aware",color:"#aa66ff",icon:"👁️"},{id:"engaged",label:"Engaged",color:"#ffaa33",icon:"💬"},{id:"interested",label:"Interested",color:"#ff8844",icon:"🔥"},{id:"sitevisit",label:"Site Visit",color:"#00d4aa",icon:"🏠"},{id:"negotiation",label:"Negotiation",color:"#ffd700",icon:"🤝"},{id:"booked",label:"Booked",color:"#44ff88",icon:"✅"},{id:"dropped",label:"Dropped",color:"#ff4466",icon:"✖️"}];
+const CHANNELS=[{id:"meta",label:"Meta/Instagram",icon:"📱",color:"#E1306C",leads:342,spend:85000,conversions:12},{id:"google",label:"Google Ads",icon:"🔍",color:"#4285F4",leads:289,spend:120000,conversions:18},{id:"whatsapp",label:"WhatsApp",icon:"💬",color:"#25D366",leads:178,spend:15000,conversions:22},{id:"email",label:"Email",icon:"📧",color:"#EA4335",leads:156,spend:8000,conversions:8},{id:"youtube",label:"YouTube Shorts",icon:"▶️",color:"#FF0000",leads:124,spend:45000,conversions:6},{id:"sms",label:"SMS/RCS",icon:"📲",color:"#FF9800",leads:98,spend:12000,conversions:4},{id:"portals",label:"Property Portals",icon:"🏢",color:"#00BCD4",leads:210,spend:35000,conversions:14},{id:"reels",label:"AI Reels/Shorts",icon:"🎬",color:"#AA66FF",leads:87,spend:5000,conversions:3}];
+const fn=["Rahul","Priya","Amit","Sneha","Vikram","Anita","Karthik","Divya","Suresh","Meena","Rajesh","Pooja","Arun","Kavitha","Deepak","Swathi","Naveen","Lakshmi","Sanjay","Nandini","Prasad","Renu","Ganesh","Sunita","Mohan","Asha","Ramesh","Jyoti","Harish","Bhavana"];
+const ln=["Sharma","Reddy","Kumar","Patel","Naidu","Iyer","Hegde","Rao","Nair","Joshi","Gupta","Singh","Bhat","Menon","Kulkarni","Desai","Pillai","Shetty","Gowda","Murthy"];
+const co=["Infosys","Wipro","TCS","HCL","Mindtree","Mphasis","Accenture","Cognizant","SAP Labs","Bosch","Self-Employed","Flipkart","Amazon","Google","Microsoft"];
+const sr=["meta","google","whatsapp","email","youtube","sms","portals","reels"],si=["cold","aware","engaged","interested","sitevisit","negotiation","booked","dropped"],bu=["30-40L","40-60L","60-80L","80L-1Cr","1-1.5Cr","1.5Cr+"],ft=["2 BHK","3 BHK","3 BHK Premium"],ca=["Hoskote Dream Homes","Bangalore East Living","Smart Investment 2026","First Home Offer","Premium Flats Launch"],dr=["Budget constraints","Chose competitor","Not ready to buy","Location concern"];
+function R(n){return Math.floor(Math.random()*n)}
+const leads=Array.from({length:50},(_,i)=>{const s=si[R(8)],d=R(60),sc=s==="booked"?95+R(5):s==="negotiation"?80+R(15):s==="sitevisit"?65+R(15):s==="interested"?50+R(15):s==="engaged"?35+R(15):s==="aware"?15+R(20):s==="dropped"?R(30):R(15),fp=s==="dropped"&&Math.random()>.7;return{id:`LD-${1000+i}`,name:`${fn[i%30]} ${ln[i%20]}`,phone:`+91 ${9e9+R(999999999)}`,email:`${fn[i%30].toLowerCase()}${i}@gmail.com`,company:co[R(15)],source:sr[R(8)],stage:s,score:sc,budget:bu[R(6)],flatType:ft[R(3)],firstTouch:new Date(Date.now()-d*864e5).toISOString().split("T")[0],lastActivity:new Date(Date.now()-R(7)*864e5).toISOString().split("T")[0],touchpoints:R(12)+1,adCampaign:ca[R(5)],notes:s==="dropped"?dr[R(4)]:"",feePaid:s==="booked"||(s==="dropped"&&fp),feeAmount:s==="booked"?[50000,100000,200000][R(3)]:(fp?50000:0)}});
+const sc={};STAGES.forEach(s=>sc[s.id]=leads.filter(l=>l.stage===s.id).length);const mx=Math.max(...Object.values(sc));
+const bk=leads.filter(l=>l.stage==="booked"),rv=bk.length*6500000,cm=rv*.02,as=Math.round(leads.reduce((a,l)=>a+l.score,0)/50),df=leads.filter(l=>l.stage==="dropped"&&l.feePaid);
+function badge(t,c){return`<span class="badge" style="background:${c}22;color:${c}">${t}</span>`}
+
+// Overview
+document.getElementById("overviewMetrics").innerHTML=`<div class="metric-card"><div class="metric-label">👥 Total Leads</div><div class="metric-value">50</div><div class="metric-sub up">↑ +23 this week</div></div><div class="metric-card"><div class="metric-label">✅ Booked</div><div class="metric-value">${bk.length}</div><div class="metric-sub up">↑ ${(bk.length/50*100).toFixed(0)}% conversion</div></div><div class="metric-card"><div class="metric-label">💰 Revenue Generated</div><div class="metric-value">₹${(rv/1e7).toFixed(1)}Cr</div><div class="metric-sub up">↑ ${bk.length} units sold</div></div><div class="metric-card"><div class="metric-label">🏷️ Commission Earned</div><div class="metric-value">₹${(cm/1e5).toFixed(1)}L</div><div class="metric-sub up">2% of sale value</div></div><div class="metric-card"><div class="metric-label">📊 Avg Lead Score</div><div class="metric-value">${as}</div><div class="metric-sub neutral">out of 100</div></div><div class="metric-card"><div class="metric-label">💸 Total Ad Spend</div><div class="metric-value">₹3.3L</div><div class="metric-sub neutral">₹215 CPL avg</div></div>`;
+const fe=document.getElementById("funnelBars");STAGES.filter(s=>s.id!=="dropped").forEach(s=>{fe.innerHTML+=`<div class="funnel-row"><div class="funnel-label">${s.icon} ${s.label}</div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${(sc[s.id]/mx)*100}%;background:linear-gradient(90deg,${s.color}88,${s.color})"></div><span class="funnel-bar-count">${sc[s.id]}</span></div><div class="funnel-pct" style="color:${s.color}">${Math.round(sc[s.id]/50*100)}%</div></div>`});
+document.getElementById("droppedBanner").innerHTML=`<span style="font-size:12px;color:var(--danger)">✖️ Dropped: ${sc.dropped} leads (${Math.round(sc.dropped/50*100)}%)</span><span style="font-size:11px;color:var(--text-muted)">${df.length} with fee paid — in refund/win-back workflow</span>`;
+
+// Tabs
+let ct="overview";document.querySelectorAll(".tab").forEach(t=>{t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));t.classList.add("active");const id=t.dataset.tab;document.getElementById("tab-"+id).classList.add("active");ct=id;if(id==="pipeline")rP();if(id==="channels")rC();if(id==="ads")rA();if(id==="automation")rAu();if(id==="database")rD();if(id==="client")rCl()})});
+
+// Pipeline
+let sf="all";
+function rP(){const fl=document.getElementById("stageFilters");fl.innerHTML=`<button class="tab ${sf==="all"?"active":""}" onclick="window.setSF('all')">All (${leads.length})</button>`;STAGES.forEach(s=>{fl.innerHTML+=`<button class="tab ${sf===s.id?"active":""}" onclick="window.setSF('${s.id}')">${s.icon} ${s.label} (${sc[s.id]})</button>`});const filtered=sf==="all"?leads:leads.filter(l=>l.stage===sf),b=document.getElementById("pipelineBody");b.innerHTML="";filtered.slice(0,25).forEach(l=>{const st=STAGES.find(s=>s.id===l.stage),ch=CHANNELS.find(c=>c.id===l.source),scc=l.score>70?"#00d4aa":l.score>40?"#ffaa33":"#ff4466",tr=document.createElement("tr");tr.style.cursor="pointer";tr.innerHTML=`<td class="mono" style="color:var(--text-dim)">${l.id}</td><td style="font-weight:600">${l.name}</td><td>${badge((ch?ch.icon+" "+ch.label:l.source),ch?ch.color:"#888")}</td><td>${badge(st.icon+" "+st.label,st.color)}</td><td><div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${l.score}%;background:${scc}"></div></div><span class="mono" style="color:${scc};font-size:11px">${l.score}</span></div></td><td style="color:var(--text-muted)">${l.budget}</td><td style="color:var(--text-muted)">${l.flatType}</td><td class="mono" style="color:var(--text-muted)">${l.firstTouch}</td><td class="mono" style="text-align:center">${l.touchpoints}</td><td style="color:var(--text-muted);font-size:11px">${l.adCampaign}</td>`;tr.addEventListener("click",()=>{const el=document.getElementById("leadDetail");el.innerHTML=`<div class="lead-detail"><div class="lead-detail-header"><div><div class="lead-detail-name">${l.name}</div><div class="lead-detail-sub">${l.company} · ${l.phone} · ${l.email}</div></div>${badge(st.icon+" "+st.label,st.color)}</div><div class="lead-detail-grid">${[["Lead Score",l.score+"/100"],["Budget",l.budget],["Flat Preference",l.flatType],["First Touch",l.firstTouch],["Last Activity",l.lastActivity],["Touchpoints",l.touchpoints],["Campaign",l.adCampaign],["Fee Paid",l.feePaid?"₹"+l.feeAmount.toLocaleString():"No"]].map(([k,v])=>`<div class="lead-detail-field"><label>${k}</label><div class="val">${v}</div></div>`).join("")}</div>${l.notes?`<div class="drop-reason">Drop reason: ${l.notes}</div>`:""}</div>`});b.appendChild(tr)})}
+window.setSF=function(f){sf=f;rP()};
+
+// Channels
+function rC(){const b=document.getElementById("channelBody");if(b.children.length)return;CHANNELS.sort((a,b)=>(b.conversions/b.spend)-(a.conversions/a.spend)).forEach(ch=>{const cpl=Math.round(ch.spend/ch.leads),roi=((ch.conversions*150000-ch.spend)/ch.spend*100).toFixed(0),cc=cpl<500?"#00d4aa":cpl<1000?"#ffaa33":"#ff4466",rc=+roi>500?"#00d4aa":+roi>200?"#ffaa33":"#ff4466";b.innerHTML+=`<tr><td style="font-weight:600"><span style="font-size:16px;margin-right:8px">${ch.icon}</span>${ch.label}</td><td class="mono">${ch.leads}</td><td class="mono" style="color:var(--text-muted)">₹${(ch.spend/1000).toFixed(0)}K</td><td class="mono" style="color:${cc}">₹${cpl}</td><td class="mono" style="color:var(--accent);font-weight:700">${ch.conversions}</td><td>${badge(roi+"% ROI",rc)}</td></tr>`})}
+
+// Ads
+function rA(){const b=document.getElementById("adsBody");if(b.children.length)return;[{n:"Hoskote Dream Homes",s:"active",t:"Meta Lead Ad",im:"2.4L",cl:"8.2K",ct:"3.4%",l:342,cp:"₹248",cr:"Brochure images + locality video overlay + price ticker"},{n:"Bangalore East Living",s:"active",t:"Google Search",im:"1.8L",cl:"5.1K",ct:"2.8%",l:289,cp:"₹415",cr:"Dynamic keyword insertion + AI landing page"},{n:"Smart Investment 2026",s:"active",t:"YouTube Shorts",im:"4.1L",cl:"12K",ct:"2.9%",l:124,cp:"₹363",cr:"AI voiceover + brochure walkthrough + ROI calculator CTA"},{n:"First Home EMI Offer",s:"paused",t:"WhatsApp Broadcast",im:"15K",cl:"3.2K",ct:"21.3%",l:178,cp:"₹84",cr:"Personalized EMI calculation + brochure PDF + site visit CTA"},{n:"Premium Flats Launch",s:"active",t:"Instagram Reels",im:"3.2L",cl:"9.8K",ct:"3.1%",l:87,cp:"₹57",cr:"AI-animated brochure images + trending audio + location pins"}].forEach(c=>{b.innerHTML+=`<tr><td style="font-weight:600">${c.n}</td><td style="color:var(--text-muted)">${c.t}</td><td>${badge(c.s,c.s==="active"?"#00d4aa":"#ffaa33")}</td><td class="mono">${c.im}</td><td class="mono">${c.cl}</td><td class="mono" style="color:var(--accent);font-weight:700">${c.ct}</td><td class="mono" style="font-weight:700">${c.l}</td><td class="mono" style="color:var(--warning)">${c.cp}</td><td style="color:var(--text-muted);font-size:11px;max-width:200px"><span style="color:var(--purple)">🤖</span> ${c.cr}</td></tr>`})}
+
+// Automation
+function rAu(){const g=document.getElementById("automationGrid");if(g.children.length)return;[{tr:"New lead captured",ac:["Deduplicate against CRM","AI scores lead (0-100)","Auto-assign to stage","Send WhatsApp welcome + brochure PDF","If score > 60 → schedule AI call","Log touchpoint"],c:"#00d4aa"},{tr:"Lead views ad but doesn't convert",ac:["Add to Meta retargeting audience","Send personalized email (AI-written)","WhatsApp nudge after 24hrs","Serve YouTube pre-roll ad","If still no action in 72hrs → SMS with limited offer"],c:"#4488ff"},{tr:"Lead engages (clicks, replies, opens)",ac:["Bump lead score +15","Move to 'Engaged' stage","Send property comparison PDF","Offer virtual tour link","Schedule follow-up in 48hrs","Notify agency team"],c:"#ffaa33"},{tr:"Lead requests site visit",ac:["Auto-schedule via calendar bot","Send location + directions via WhatsApp","Confirm 24hr before","Post-visit: send personalized offer","If no response in 3 days → AI follow-up call"],c:"#ff8844"},{tr:"Lead pays booking fee",ac:["Move to 'Booked' stage","Generate receipt + agreement","Notify client dashboard","Update revenue tracker","Trigger referral program invite","Commission calculation"],c:"#44ff88"},{tr:"Lead drops off / backs out",ac:["Log reason (AI extracts from conversation)","Move to 'Dropped' stage","If fee paid → trigger refund workflow","Add to win-back campaign (30-day delay)","Analyze drop pattern for optimization"],c:"#ff4466"}].forEach(w=>{g.innerHTML+=`<div class="auto-card"><div class="auto-card-header" style="background:${w.c}11"><h4 style="color:${w.c}">⚡ ${w.tr}</h4></div><div class="auto-card-body">${w.ac.map(a=>`<div class="auto-action"><span style="color:${w.c};font-size:10px;margin-top:2px;flex-shrink:0">→</span><span>${a}</span></div>`).join("")}</div></div>`})}
+
+// Database
+function rD(){const el=document.getElementById("databaseContent");if(el.children.length)return;[{cat:"🎯 Intent-Based (Highest Quality)",items:[{n:"Meta Lead Forms + Lookalike Audiences",d:"Run AI-generated ad creatives → capture via in-app forms → auto-qualify via WhatsApp",q:"High",c:"₹200-800/lead",s:"2-3 days"},{n:"Google Ads (Search + Display)",d:"Target 'flats in Hoskote', '2BHK Bangalore East', 'affordable homes Bangalore'",q:"Very High",c:"₹300-1200/lead",s:"1-2 days"},{n:"Property Portal Scraping",d:"Monitor 99acres, Housing.com, NoBroker for matching buyer posts → AI outreach",q:"High",c:"₹50-200/lead",s:"1 week"}]},{cat:"📊 Data Enrichment Sources",items:[{n:"LinkedIn Sales Navigator",d:"Target IT professionals in Bangalore (25-40 age, 10L+ salary)",q:"Medium-High",c:"₹5000/mo",s:"1 day"},{n:"DSA/NBFC Partnerships",d:"Pre-qualified home loan seekers — warm referrals via revenue share",q:"Very High",c:"Revenue share",s:"2-4 weeks"},{n:"Referral Engine",d:"Incentivize booked customers with ₹25K referral bonus per conversion",q:"Very High",c:"₹25K/conversion",s:"1 day"}]},{cat:"🧲 Inbound Magnets (Build Your Own Database)",items:[{n:"AI Landing Page + EMI Calculator",d:"SEO-optimized for 'Hoskote flats' → captures leads organically",q:"High",c:"₹5000 one-time",s:"3-5 days"},{n:"WhatsApp Broadcast Lists",d:"Build opt-in lists via QR codes at events, site, partner offices",q:"Very High",c:"₹0.86/msg",s:"Ongoing"},{n:"AI Reels/Shorts",d:"AI voiceover + brochure images → viral short-form content → link to WhatsApp",q:"Medium-High",c:"₹500/video",s:"1-2 days"},{n:"Google My Business + Local SEO",d:"Optimize for 'flats near Hoskote' → free organic leads from Maps",q:"High",c:"Free",s:"1 week"}]}].forEach(cat=>{const qc=q=>q.includes("Very")?"#00d4aa":q==="High"?"#4488ff":"#ffaa33";el.innerHTML+=`<div class="source-category"><div class="source-cat-header">${cat.cat}</div><div class="source-cat-body">${cat.items.map(i=>`<div class="source-item"><div class="source-item-info"><div class="source-item-name">${i.n}</div><div class="source-item-desc">${i.d}</div></div><div class="source-item-badges">${badge(i.q,qc(i.q))}${badge(i.c,"#8888a0")}${badge(i.s,"#aa66ff")}</div></div>`).join("")}</div></div>`})}
+
+// Client View
+function rCl(){const ap=leads.filter(l=>!["booked","dropped"].includes(l.stage)).length,sv=leads.filter(l=>l.stage==="sitevisit").length;
+document.getElementById("clientMetrics").innerHTML=`<div class="metric-card"><div class="metric-label">🏠 Units Sold (via Agency)</div><div class="metric-value">${bk.length}</div><div class="metric-sub neutral">of 120 total units</div></div><div class="metric-card"><div class="metric-label">💰 Revenue Generated</div><div class="metric-value">₹${(rv/1e7).toFixed(1)}Cr</div><div class="metric-sub up">↑ through our campaigns</div></div><div class="metric-card"><div class="metric-label">👥 Active Prospects</div><div class="metric-value">${ap}</div><div class="metric-sub neutral">in various stages</div></div><div class="metric-card"><div class="metric-label">📅 Site Visits Scheduled</div><div class="metric-value">${sv}</div><div class="metric-sub neutral">this month</div></div>`;
+document.getElementById("clientGrid").innerHTML=`<div class="client-section"><h3>Recent Conversions</h3>${bk.slice(0,5).map(l=>{const ch=CHANNELS.find(c=>c.id===l.source);return`<div class="client-row"><div><div class="client-row-name">${l.name}</div><div class="client-row-sub">${l.flatType} · ${l.budget} · via ${ch?ch.label:l.source}</div></div>${badge("₹"+l.feeAmount.toLocaleString()+" paid","#00d4aa")}</div>`}).join("")}</div><div class="client-section"><h3>Dropped Leads (Fee Recovery)</h3>${df.length?df.map(l=>`<div class="client-row"><div><div class="client-row-name">${l.name}</div><div class="client-row-sub" style="color:var(--danger)">${l.notes}</div></div>${badge("₹"+l.feeAmount.toLocaleString()+" — refund pending","#ffaa33")}</div>`).join(""):'<div style="font-size:12px;color:var(--text-muted);padding:20px;text-align:center">No fee-paid dropoffs this period</div>'}</div>`;
+const ae=document.getElementById("channelAttribution");CHANNELS.sort((a,b)=>b.conversions-a.conversions).forEach(ch=>{ae.innerHTML+=`<div class="channel-card"><div class="icon">${ch.icon}</div><div class="name">${ch.label}</div><div class="count" style="color:${ch.color}">${ch.conversions}</div><div class="label">conversions</div></div>`})}
+</script>
+</body>
+</html>
